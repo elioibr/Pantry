@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.os.Build
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.example.pantry.data.AppDatabase
@@ -24,13 +25,13 @@ class PantryApplication : Application() {
         createNotificationChannel()
         scheduleLowStockCheck()
 
-
+        // Also run the check once when the app starts (shows the reminders right away)
         WorkManager.getInstance(this).enqueue(
-            androidx.work.OneTimeWorkRequestBuilder<LowStockWorker>().build()
+            OneTimeWorkRequestBuilder<LowStockWorker>().build()
         )
     }
 
-
+    // Since Android 8, a notification without a channel is silently dropped
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
@@ -43,6 +44,7 @@ class PantryApplication : Application() {
         }
     }
 
+    // Runs every 12 hours, even when the app is closed
     private fun scheduleLowStockCheck() {
         val constraints = Constraints.Builder()
             .setRequiresBatteryNotLow(true)

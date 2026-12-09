@@ -8,10 +8,24 @@ class PantryRepository(private val dao: PantryDao) {
 
     suspend fun getShoppingList(): List<PantryItemEntity> = dao.getShoppingList()
 
+    // Items that are expired or expire within the next [days] days
+    suspend fun getExpiringSoon(days: Long = 3): List<PantryItemEntity> =
+        dao.getExpiringBefore(expiryLimitMillis(days))
+
     suspend fun save(item: PantryItemEntity) {
 
         val lowStock = item.lowStock || item.quantity <= item.lowThreshold
         dao.upsert(item.copy(lowStock = lowStock))
+    }
+
+    // Same low-stock rule as PantryDao.updateQuantity, applied to an edited item.
+    suspend fun update(old: PantryItemEntity, edited: PantryItemEntity) {
+        val lowStock = when {
+            edited.quantity <= edited.lowThreshold -> true
+            edited.quantity > old.quantity || edited.lowThreshold < old.lowThreshold -> false
+            else -> old.lowStock
+        }
+        dao.upsert(edited.copy(id = old.id, lowStock = lowStock))
     }
 
     suspend fun setQuantity(id: String, quantity: Int) =
