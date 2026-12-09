@@ -10,5 +10,7 @@ data class PantryItemEntity(
     val category: String,
     val quantity: Int,
     val lowThreshold: Int = 1,
-    val lowStock: Boolean = false
+    val lowStock: Boolean = false,
+    // Expiration date in milliseconds (UTC midnight, as returned by the DatePicker), null = no date
+    val expiresAt: Long? = null
 )

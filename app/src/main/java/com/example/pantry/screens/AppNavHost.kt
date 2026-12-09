@@ -1,5 +1,6 @@
 package com.example.pantry.screens
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,6 +27,10 @@ fun AppNavHost(navController: NavHostController) {
                 onOpenShopping = { navController.navigate("shopping") },
                 onQuantityChange = { item, delta -> pantryViewModel.changeQuantity(item, delta) },
                 onToggleLowStock = { item -> pantryViewModel.toggleLowStock(item) },
+                onEdit = { item ->
+                    pantryViewModel.startEditing(item)
+                    navController.navigate("edit")
+                },
                 onDelete = { item -> pantryViewModel.delete(item) }
             )
         }
@@ -38,13 +43,31 @@ fun AppNavHost(navController: NavHostController) {
             )
         }
         composable("add") {
-            AddItemScreen(
-                onSave = { name, category, quantity, lowThreshold ->
-                    pantryViewModel.addItem(name, category, quantity, lowThreshold)
+            ItemFormScreen(
+                title = "New item",
+                onSave = { name, category, quantity, lowThreshold, expiresAt ->
+                    pantryViewModel.addItem(name, category, quantity, lowThreshold, expiresAt)
                     navController.popBackStack()
                 },
                 onBack = { navController.popBackStack() }
             )
+        }
+        composable("edit") {
+            val item by pantryViewModel.editingItem.collectAsStateWithLifecycle()
+            val editing = item
+            if (editing != null) {
+                ItemFormScreen(
+                    title = "Edit item",
+                    initialItem = editing,
+                    onSave = { name, category, quantity, lowThreshold, expiresAt ->
+                        pantryViewModel.updateItem(editing, name, category, quantity, lowThreshold, expiresAt)
+                        navController.popBackStack()
+                    },
+                    onBack = { navController.popBackStack() }
+                )
+            } else {
+                CenteredMessage("No item selected.", PaddingValues())
+            }
         }
     }
 }
