@@ -88,7 +88,7 @@ Events travel from the screen to the database. New data comes back through a Flo
 
 
 
-**Demo video:** _add the link here_
+
 
 **Quick test**
 1. Tap + and add *Milk*, category *Dairy*, quantity 2, low at 1. Tap − once: Milk is low stock and appears in the shopping list (cart icon).
